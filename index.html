@@ -6,35 +6,63 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#8fd3ff">
-  <title>果酱连锁店</title>
+  <title>Jam Shop</title>
+  <script>
+    (function () {
+      var saved;
+      try { saved = localStorage.getItem('JamShop.locale'); } catch (_) {}
+      var query = new URLSearchParams(location.search).get('lang');
+      var valid = function (s) { return s === 'zh' || s === 'en'; };
+      var lang = valid(query) ? query : valid(saved) ? saved : /^zh/i.test(navigator.language) ? 'zh' : 'en';
+      function apply(code) {
+        window.jamLanguage = code;
+        document.documentElement.lang = code === 'en' ? 'en' : 'zh-CN';
+        document.title = code === 'en' ? 'Jam Shop' : '果酱连锁店';
+      }
+      apply(lang);
+      window.jamSelectLanguage = function (code) {
+        if (!valid(code)) return;
+        apply(code);
+        try { localStorage.setItem('JamShop.locale', code); } catch (_) {}
+        if (query !== null) {
+          var url = new URL(location.href);
+          url.searchParams.set('lang', code);
+          history.replaceState(history.state, '', url);
+        }
+      };
+    })();
+  </script>
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #8fd3ff; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     #wrap { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     #unity-canvas { display: block; background: #8fd3ff; outline: none; -webkit-tap-highlight-color: transparent; }
-    #loading { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #8fd3ff; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #fff; z-index: 10; transition: opacity .3s; }
+    #loading { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #8fd3ff; font-family: system-ui, sans-serif; color: #fff; z-index: 10; transition: opacity .3s; }
     #loading .title { font-size: 30px; font-weight: bold; letter-spacing: 2px; text-shadow: 0 2px 0 #2a6fbf, 0 0 6px rgba(0,0,0,.15); margin-bottom: 26px; }
     #loading .bar { width: 62vw; max-width: 320px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.45); overflow: hidden; box-shadow: inset 0 0 0 2px rgba(42,111,191,.35); }
     #loading .fill { width: 0; height: 100%; background: #5ec24a; border-radius: 7px; transition: width .2s; }
     #loading .tip { margin-top: 14px; font-size: 14px; opacity: .9; }
-    #err { display: none; position: fixed; left: 8%; right: 8%; top: 40%; padding: 16px; border-radius: 12px; background: rgba(0,0,0,.75); color: #fff; font: 14px/1.6 -apple-system, "PingFang SC", sans-serif; z-index: 20; white-space: pre-wrap; }
+    #err { display: none; position: fixed; left: 8%; right: 8%; top: 40%; padding: 16px; border-radius: 12px; background: rgba(0,0,0,.75); color: #fff; font: 14px/1.6 system-ui, sans-serif; z-index: 20; overflow-wrap: anywhere; max-height: 42vh; overflow: auto; }
   </style>
 </head>
 <body>
   <div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
   <div id="loading">
-    <div class="title">果酱连锁店</div>
+    <div class="title"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
-    <div class="tip" id="tip">加载中 0%</div>
+    <div class="tip" id="tip"></div>
   </div>
   <div id="err"></div>
   <script>
+    var en = window.jamLanguage === 'en';
+    var loadingLabel = en ? 'Loading ' : '加载中 ';
+    document.querySelector('#loading .title').textContent = document.title;
+    document.getElementById('tip').textContent = loadingLabel + '0%';
     var canvas = document.getElementById('unity-canvas');
     // 竖屏 9:16 为主：手机上铺满全屏；电脑浏览器上按 9:16 居中显示
     function fit() {
       var w = window.innerWidth, h = window.innerHeight;
-      var mobile = /iPhone|iPad|iPod|Android|HarmonyOS/i.test(navigator.userAgent);
       var cw = w, ch = h;
-      if (!mobile && w / h > 0.62) { ch = h; cw = Math.round(h * 9 / 16); }
+      if (w / h > 0.62) { ch = h; cw = Math.round(h * 9 / 16); }
       canvas.style.width = cw + 'px';
       canvas.style.height = ch + 'px';
     }
@@ -46,18 +74,18 @@
 
     var buildUrl = "Build";
     var config = {
-      dataUrl: buildUrl + "/b5797624b3f1f3cf6f59eecf1cf9bc91.data.unityweb",
-      frameworkUrl: buildUrl + "/f306fce6dc59c6975f8904771efc1192.framework.js.unityweb",
-      codeUrl: buildUrl + "/a6ae910cea1a8803fc42032e3147007f.wasm.unityweb",
-      symbolsUrl: buildUrl + "/64f84f26f4c1ffb6dd8fc02fb7403448.symbols.json.unityweb",
+      dataUrl: buildUrl + "/44a5afe387c5803e5333e2380dc5e37c.data.unityweb",
+      frameworkUrl: buildUrl + "/59941178babd906e020fb8d2408694d3.framework.js.unityweb",
+      codeUrl: buildUrl + "/4f0a1a47bc8c7965456301246c7f535f.wasm.unityweb",
+      symbolsUrl: buildUrl + "/7ef0be6533625072e9ccdff7b080c5dd.symbols.json.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Terry",
       productName: "果酱连锁店",
-      productVersion: "1.0.1",
+      productVersion: "1.1.0",
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // 省电：最多 1.5 倍像素
       showBanner: function (msg, type) { if (type === 'error') showErr(msg); }
     };
-    function showErr(msg) { var e = document.getElementById('err'); e.textContent = '出错了：\n' + msg; e.style.display = 'block'; }
+    function showErr(msg) { var e = document.getElementById('err'); console.error(msg); e.textContent = en ? 'The game could not load. Check your connection and try again.' : '游戏加载失败，请检查网络后重试。'; e.style.display = 'block'; }
 
     var script = document.createElement("script");
     script.src = buildUrl + "/7b236e996596ac2d7a8db4113bc0b468.loader.js";
@@ -65,14 +93,14 @@
       createUnityInstance(canvas, config, function (p) {
         var pct = Math.round(p * 100);
         document.getElementById('fill').style.width = pct + '%';
-        document.getElementById('tip').textContent = '加载中 ' + pct + '%';
+        document.getElementById('tip').textContent = loadingLabel + pct + '%';
       }).then(function () {
         var l = document.getElementById('loading');
         l.style.opacity = '0';
         setTimeout(function () { l.style.display = 'none'; }, 350);
       }).catch(function (m) { showErr(m); });
     };
-    script.onerror = function () { showErr('加载文件失败，请检查上传是否完整'); };
+    script.onerror = function () { showErr('Loader unavailable'); };
     document.body.appendChild(script);
   </script>
 </body>

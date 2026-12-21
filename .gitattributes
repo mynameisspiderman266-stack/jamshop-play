@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+# Keep compiled Unity files byte-identical on all platforms.
+Build/* -text -filter
+*.html text eol=lf
+*.txt text eol=lf
+*.md text eol=lf

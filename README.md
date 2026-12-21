@@ -1,19 +1,13 @@
-# 果酱连锁店 · 网页版
+# Jam Shop · 果酱连锁店
 
-戳爆水果引发同色连锁，装满订单罐做果酱。
+[Play in English](https://mynameisspiderman266-stack.github.io/jamshop-play/?lang=en) · [中文版](https://mynameisspiderman266-stack.github.io/jamshop-play/?lang=zh) · [Auto](https://mynameisspiderman266-stack.github.io/jamshop-play/)
 
-网页版本：1.0.1；关卡数据版本：v9；30关剧情＋第31关无限模式，共7章。
+Tap a fruit to set off a chain of the same color. Fill the jars before you run out of moves. Play 30 levels and unlock Endless mode. To switch languages, open Settings and select Chinese or English.
 
-## 在线游玩
+点击水果触发同色连锁，在步数用完前装满果酱罐。共 7 章，30 个剧情关和第 31 关无限模式。打开设置即可切换语言。竖屏体验最佳，进度和语言偏好保存在本机浏览器。
 
-仓库所有者启用GitHub Pages后，在仓库 Settings → Pages → Visit site 获取游玩地址。
+## Web 1.1.0
 
-电脑使用鼠标，手机使用触屏；建议竖屏。声音需要点击页面后播放。进度保存在当前浏览器中，不跨设备同步。
+This repository contains the compiled browser edition of Jam Shop. Game code and artwork remain proprietary. See [font notices](FONT-LICENSES.txt) for the fonts used in the game.
 
-## 部署
-
-将本目录的全部内容放在仓库根目录，确保 index.html 与 Build/ 同级。
-在 Settings → Pages 选择 Deploy from a branch、main、/(root)，保存后等待部署完成。
-请上传解压后的文件，不要只上传ZIP。不要双击本地 index.html 作为运行验证。
-
-这是已编译的静态网页发行包，包含运行资源；不包含Unity工程源码或开发工具。未授予开源许可。
+本仓库仅存放编译好的网页发行包，关卡数据版本为 v9。GitHub Actions 从 main 分支根目录部署。
