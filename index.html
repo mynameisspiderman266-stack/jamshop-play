@@ -39,7 +39,18 @@
       };
     })();
   </script>
+  <script async src="./yoyo-ops.js" data-project="jamshop"></script>
   <style>
+    #privacy, #privacy button, #privacy-link { font-family: system-ui, sans-serif; }
+    #privacy-link { margin: 18px 0 0; padding: 10px 16px; color: #184567; background: transparent; border: 0; font-size: 15px; text-decoration: underline; cursor: pointer; }
+    #privacy { position: fixed; inset: 0; z-index: 20; margin: auto; padding: 22px; box-sizing: border-box; max-height: 92%; width: min(370px, 92%); overflow: auto; touch-action: pan-y; border: 3px solid #f2aa46; border-radius: 22px; color: #572f15; background: #fff7df; box-shadow: 0 8px 30px #45280044; font-size: 15px; line-height: 1.48; }
+    #privacy::backdrop { background: rgba(41, 25, 12, .6); }
+    #privacy h2 { margin: 0; font-size: 21px; }
+    #privacy p { margin: 12px 0; }
+    #privacy-state { font-weight: 650; }
+    #privacy button { font-weight: 650; font-size: 15px; width: 100%; min-height: 44px; border: 1px solid #e6b467; border-radius: 12px; background: #ffe9ae; color: #572f15; cursor: pointer; }
+    #privacy #privacy-done { background: #457818; border-color: #335d11; color: white; margin-top: 8px; }
+    #privacy button:focus-visible, #privacy-link:focus-visible { outline: 3px solid #1a567b; outline-offset: 2px; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #8fd3ff; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     #wrap { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     #unity-canvas { display: block; background: #8fd3ff; outline: none; -webkit-tap-highlight-color: transparent; }
@@ -57,8 +68,84 @@
     <div class="title"></div>
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="tip" id="tip"></div>
+    <button id="privacy-link" type="button"></button>
   </div>
   <div id="err"></div>
+  <dialog id="privacy" aria-labelledby="privacy-title" aria-describedby="privacy-info">
+    <h2 id="privacy-title"></h2>
+    <p id="privacy-info"></p>
+    <p id="privacy-state" role="status"></p>
+    <button id="privacy-toggle" type="button"></button>
+    <button id="privacy-done" type="button"></button>
+  </dialog>
+  <script>
+    (function () {
+      var loadOutcome = '';
+      window.jamTrack = function (kind, stage) {
+        try {
+          if (kind === 'ready' || kind === 'load_error') {
+            if (loadOutcome) return;
+            loadOutcome = kind;
+            // A failed loader can finish before the asynchronous SDK script.
+            var reportLoad = function () {
+              try { if (window.YoYoOps && window.YoYoOps.enabled) window.YoYoOps.track(kind); } catch (_) {}
+            };
+            if (window.YoYoOps) reportLoad();
+            else document.querySelector('script[data-project="jamshop"]').addEventListener('load', reportLoad, {once: true});
+          } else if (stage >= 1 && stage <= 999 && Number.isInteger(stage) && window.YoYoOps && window.YoYoOps.enabled) {
+            window.YoYoOps.track(kind, {stage: stage});
+          }
+        } catch (_) { /* Gameplay does not depend on analytics. */ }
+      };
+
+      var panel = document.getElementById('privacy');
+      var link = document.getElementById('privacy-link');
+      var toggle = document.getElementById('privacy-toggle');
+      var state = document.getElementById('privacy-state');
+      var done = document.getElementById('privacy-done');
+      function text(zh, en) { return window.jamLanguage === 'en' ? en : zh; }
+      function render() {
+        document.getElementById('privacy-title').textContent = text('数据设置', 'Game analytics');
+        document.getElementById('privacy-info').textContent = text(
+          'YoYo Game Lab 使用腾讯云上海地域的服务分析游戏体验。仅记录本页随机会话的匿名事件、关卡、语言、来源类别和设备类型，不收集姓名或联系方式。原始事件最多保存约 30 天。你可以随时关闭统计，不影响游玩或存档。',
+          'YoYo Game Lab uses Tencent Cloud in Shanghai to analyze gameplay. We record anonymous events, level, language, source and device type with a random ID for this page only. We collect no names or contact details. Raw events are kept for up to about 30 days. You can turn analytics off here.');
+        done.textContent = text('完成', 'Done');
+        toggle.hidden = true;
+        state.textContent = text('统计不可用，游戏可正常游玩。', 'Analytics unavailable. You can still play.');
+        try {
+          var sdk = window.YoYoOps;
+          if (!sdk || typeof sdk.enabled !== 'boolean' || typeof sdk.setEnabled !== 'function') return;
+          if (sdk.restricted || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') {
+            state.textContent = text('浏览器已通过 DNT 或 GPC 关闭统计。', 'Your browser has disabled analytics via DNT or GPC.');
+            return;
+          }
+          state.textContent = sdk.enabled ? text('本机统计已开启', 'Analytics on in this browser') : text('本机统计已关闭', 'Analytics off in this browser');
+          toggle.textContent = sdk.enabled ? text('关闭统计', 'Turn off analytics') : text('恢复统计', 'Turn on analytics');
+          toggle.hidden = false;
+        } catch (_) {}
+      }
+      toggle.onclick = function () {
+        try {
+          var sdk = window.YoYoOps;
+          if (sdk && !sdk.restricted) sdk.setEnabled(!sdk.enabled);
+          render();
+        } catch (_) { state.textContent = text('未能更改设置，请重试。', 'Could not change this setting. Try again.'); }
+      };
+      done.onclick = function () {
+        if (panel.close) panel.close();
+        else panel.removeAttribute('open');
+      };
+      link.textContent = text('数据设置', 'Privacy');
+      window.jamShowPrivacy = link.onclick = function () {
+        render();
+        if (panel.open) return;
+        if (panel.showModal) panel.showModal();
+        else panel.setAttribute('open', '');
+      };
+      window.addEventListener('storage', function () { if (panel.open) render(); });
+      document.querySelector('script[data-project="jamshop"]').addEventListener('load', function () { if (panel.open) render(); });
+    })();
+  </script>
   <script>
     var en = window.jamLanguage === 'en';
     var loadingLabel = en ? 'Loading ' : '加载中 ';
@@ -77,14 +164,14 @@
     window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
     fit();
     document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-    document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchmove', function (e) { if (!document.getElementById('privacy').contains(e.target)) e.preventDefault(); }, { passive: false });
 
     var buildUrl = "Build";
     var config = {
-      dataUrl: buildUrl + "/44a5afe387c5803e5333e2380dc5e37c.data.unityweb",
-      frameworkUrl: buildUrl + "/59941178babd906e020fb8d2408694d3.framework.js.unityweb",
-      codeUrl: buildUrl + "/4f0a1a47bc8c7965456301246c7f535f.wasm.unityweb",
-      symbolsUrl: buildUrl + "/7ef0be6533625072e9ccdff7b080c5dd.symbols.json.unityweb",
+      dataUrl: buildUrl + "/0cd4c0d87d2db7bd750dd05a5aa690e7.data.unityweb",
+      frameworkUrl: buildUrl + "/9e096366ad8ccc8358ecd1dfccd62497.framework.js.unityweb",
+      codeUrl: buildUrl + "/f528d99e36dd0557e841e36d08009d26.wasm.unityweb",
+      symbolsUrl: buildUrl + "/a7b00aaedca28f677be28cfaec4260c5.symbols.json.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Terry",
       productName: "果酱连锁店",
@@ -92,12 +179,12 @@
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), // 省电：最多 1.5 倍像素
       showBanner: function (msg, type) { if (type === 'error') showErr(msg); }
     };
-    function showErr(msg) { var e = document.getElementById('err'); console.error(msg); e.textContent = en ? 'The game could not load. Check your connection and try again.' : '游戏加载失败，请检查网络后重试。'; e.style.display = 'block'; }
+    function showErr(msg) { window.jamTrack('load_error'); var e = document.getElementById('err'); console.error(msg); e.textContent = en ? 'The game could not load. Check your connection and try again.' : '游戏加载失败，请检查网络后重试。'; e.style.display = 'block'; }
 
     var script = document.createElement("script");
     script.src = buildUrl + "/7b236e996596ac2d7a8db4113bc0b468.loader.js";
     script.onload = function () {
-      createUnityInstance(canvas, config, function (p) {
+      try { createUnityInstance(canvas, config, function (p) {
         var pct = Math.round(p * 100);
         document.getElementById('fill').style.width = pct + '%';
         document.getElementById('tip').textContent = loadingLabel + pct + '%';
@@ -105,7 +192,7 @@
         var l = document.getElementById('loading');
         l.style.opacity = '0';
         setTimeout(function () { l.style.display = 'none'; }, 350);
-      }).catch(function (m) { showErr(m); });
+      }).catch(function (m) { showErr(m); }); } catch (e) { showErr(e); }
     };
     script.onerror = function () { showErr('Loader unavailable'); };
     document.body.appendChild(script);
